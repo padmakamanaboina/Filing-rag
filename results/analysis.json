@@ -1,0 +1,48 @@
+{
+  "dev": [
+    {
+      "experiment": "1 bm25 raw question",
+      "hit@1": 0.1,
+      "hit@5": 0.15,
+      "hit@10": 0.19,
+      "mrr@10": 0.126
+    },
+    {
+      "experiment": "2 bm25 cleaned question",
+      "hit@1": 0.1,
+      "hit@5": 0.15,
+      "hit@10": 0.19,
+      "mrr@10": 0.126
+    }
+  ],
+  "test": [
+    {
+      "experiment": "1 bm25 raw question",
+      "hit@1": 0.06,
+      "hit@5": 0.12,
+      "hit@10": 0.14,
+      "mrr@10": 0.085
+    },
+    {
+      "experiment": "2 bm25 cleaned question",
+      "hit@1": 0.06,
+      "hit@5": 0.12,
+      "hit@10": 0.14,
+      "mrr@10": 0.089
+    }
+  ],
+  "comparison": [
+    {
+      "experiment": "1 bm25 raw question",
+      "dev_hit5": 0.15,
+      "test_hit5": 0.12,
+      "gap": -0.03
+    },
+    {
+      "experiment": "2 bm25 cleaned question",
+      "dev_hit5": 0.15,
+      "test_hit5": 0.12,
+      "gap": -0.03
+    }
+  ]
+}

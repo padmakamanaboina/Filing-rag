@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEC Filings RAG Demo</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 { color: #1a3c6c; margin-bottom: 10px; }
+        .subtitle { color: #666; margin-bottom: 30px; }
+
+        .query-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: #1a3c6c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background: #2d5a8c; }
+        button:disabled { background: #ccc; }
+
+        .results {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .result-item {
+            border-left: 4px solid #1a3c6c;
+            padding-left: 16px;
+            margin-bottom: 16px;
+        }
+
+        .citation {
+            font-size: 13px;
+            color: #666;
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .stats { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <h1>SEC Filings RAG</h1>
+    <p class="subtitle">Question answering over 10-K annual reports</p>
+
+    <div class="query-box">
+        <label for="question">Enter your question:</label>
+        <textarea id="question" placeholder="For example: What was Apple's revenue in FY2023?"></textarea>
+        <button id="search-btn" onclick="search()">Search</button>
+        <div class="stats" id="stats" style="display:none;"></div>
+    </div>
+
+    <div class="results">
+        <div id="results-container" class="loading">
+            <p>Enter a question and click search to see results...</p>
+        </div>
+    </div>
+
+    <script>
+        async function search() {
+            const questionEl = document.getElementById('question');
+            const btnEl = document.getElementById('search-btn');
+            const resultsEl = document.getElementById('results-container');
+            const statsEl = document.getElementById('stats');
+
+            const question = questionEl.value.trim();
+            if (!question) return;
+
+            // Show loading state
+            btnEl.disabled = true;
+            btnEl.textContent = 'Searching...';
+            resultsEl.innerHTML = '<div class="loading"><p>Searching documents...</p></div>';
+
+            try {
+                // TODO: Connect to actual API endpoint
+                // const response = await fetch('/api/ask', { method: 'POST', body: JSON.stringify({question}) });
+                // const data = await response.json();
+
+                // Simulated response for demo
+                await new Promise(r => setTimeout(r, 500));
+                const mockResponse = {
+                    citations: [
+                        {doc: "MICROSOFT_2023_10K", page: 59},
+                        {doc: "MICROSOFT_2022_10K", page: 62}
+                    ]
+                };
+
+                // Display results
+                displayResults(question, mockResponse, statsEl);
+            } catch (e) {
+                resultsEl.innerHTML = '<div class="loading"><p style="color:red;">Error: ' + e.message + '</p></div>';
+            }
+
+            btnEl.disabled = false;
+            btnEl.textContent = 'Search';
+        }
+
+        function displayResults(question, data, statsEl) {
+            const resultsEl = document.getElementById('results-container');
+
+            if (!data.citations || data.citations.length === 0) {
+                resultsEl.innerHTML = '<div class="loading"><p>No results found.</p></div>';
+                return;
+            }
+
+            let html = `
+                <div class="result-item">
+                    <div class="citation">Relevant Evidence Found</div>
+                    <p><strong>Question:</strong> ${question}</p>
+                    <p>These documents contain relevant information for answering your question:</p>
+            `;
+
+            for (const c of data.citations) {
+                html += `<div style="margin: 8px 0;"><code>${c.doc}, page ${c.page}</code></div>`;
+            }
+
+            html += '</div>';
+
+            // Stats
+            statsEl.style.display = 'flex';
+            statsEl.innerHTML = `
+                <span>Documents searched: 84</span>
+                <span>Evidences found: ${data.citations.length}</span>
+            `;
+
+            resultsEl.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

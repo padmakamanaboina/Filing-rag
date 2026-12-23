@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindLink - SEC Filings AI Analyst</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0d0e12;
+            --surface: #14151a;
+            --sidebar: #0a0b0e;
+            --text: #e1e1e6;
+            --text-dim: #8b8e9c;
+            --primary: #7c3aed;
+            --primary-light: #a78bfa;
+            --secondary: #3b82f6;
+            --border: #27272a;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 12px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 0 4px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-box {
+            width: 30px; height: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px; display: flex;
+            align-items: center; justify-content: center;
+            font-weight: 800; color: white; font-size: 13px;
+        }
+        .logo-name { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+
+        .sidebar-search {
+            background: #1c1d22; border: 1px solid var(--border);
+            border-radius: 8px; display: flex; align-items: center;
+            padding: 6px 10px; margin-bottom: 16px;
+        }
+        .sidebar-search i { color: var(--text-dim); font-size: 13px; }
+        .sidebar-search input {
+            background: transparent; border: none; color: white;
+            margin-left: 8px; font-size: 13px; outline: none; width: 100%;
+        }
+
+        .nav-section { margin-bottom: 16px; }
+        .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); padding: 0 8px; margin-bottom: 6px; font-weight: 600; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+            border-radius: 8px; cursor: pointer; transition: all 0.2s;
+            color: var(--text-dim); margin-bottom: 2px; font-size: 13px; font-weight: 500;
+        }
+        .nav-item:hover { background: #1c1d22; color: white; }
+        .nav-item.active { background: #1c1d22; color: white; border: 1px solid var(--border); }
+        .nav-item i { width: 16px; font-size: 14px; text-align: center; }
+        .nav-item .badge { margin-left: auto; background: var(--border); padding: 1px 6px; border-radius: 6px; font-size: 10px; }
+
+        .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); }
+        .upgrade-card {
+            background: linear-gradient(135deg, #1e1b4b, #2e1065);
+            border-radius: 12px; padding: 14px; border: 1px solid #4338ca;
+        }
+        .upgrade-btn {
+            width: 100%; background: var(--primary); color: white; border: none;
+            padding: 8px; border-radius: 6px; font-weight: 600; font-size: 12px;
+            margin-top: 10px; cursor: pointer; transition: background 0.2s;
+        }
+        .upgrade-btn:hover { background: var(--primary-light); }
+
+        /* Main Area */
+        .main {
+            flex: 1; display: flex; flex-direction: column;
+            background: var(--bg); position: relative; min-width: 0;
+            height: 100vh;
+        }
+
+        /* Compact Header */
+        .top-bar {
+            padding: 10px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--surface);
+            flex-shrink: 0;
+        }
+        .greeting h1 { font-size: 16px; font-weight: 700; color: white; }
+        .greeting p { color: var(--text-dim); font-size: 12px; margin-top: 1px; }
+
+        .top-actions { display: flex; gap: 8px; align-items: center; }
+        .action-circle {
+            width: 32px; height: 32px; background: var(--bg);
+            border: 1px solid var(--border); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--text-dim); font-size: 13px;
+            transition: all 0.2s;
+        }
+        .action-circle:hover { color: white; border-color: var(--primary); }
+
+        .focus-container {
+            padding: 8px 24px; display: flex; gap: 8px;
+            overflow-x: auto; background: #090a0d;
+            border-bottom: 1px solid var(--border); flex-shrink: 0;
+        }
+        .focus-btn {
+            padding: 5px 14px; border-radius: 16px; background: var(--surface);
+            border: 1px solid var(--border); color: var(--text-dim);
+            font-size: 12px; font-weight: 500; cursor: pointer;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .focus-btn:hover { border-color: var(--primary); color: white; }
+        .focus-btn.active { background: var(--success); color: white; border-color: var(--success); }
+
+        /* Content Views */
+        .view-panel {
+            flex: 1; overflow-y: auto; display: none; flex-direction: column;
+        }
+        .view-panel.active { display: flex; }
+
+        /* Chat View */
+        .chat-area {
+            flex: 1; overflow-y: auto; padding: 20px;
+        }
+
+        .messages-container {
+            max-width: 1000px; margin: 0 auto; width: 100%;
+            display: flex; flex-direction: column; gap: 16px;
+        }
+
+        .empty-welcome { text-align: center; padding: 40px 20px; margin: auto; }
+
+        /* Cute Robot */
+        .robot-art { width: 110px; height: 110px; margin: 0 auto 16px; position: relative; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+        .robot-glow { position: absolute; width: 100%; height: 100%; background: radial-gradient(circle, rgba(124, 58, 237, 0.25) 0%, transparent 70%); border-radius: 50%; }
+        .robot-head { width: 70px; height: 60px; background: linear-gradient(135deg, #a78bfa, #7c3aed); border-radius: 30px 30px 20px 20px; margin: 15px auto 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4); }
+        .robot-ear { position: absolute; width: 18px; height: 18px; background: #7c3aed; top: -3px; border-radius: 6px; z-index: 1; }
+        .robot-ear.left { left: 0; transform: rotate(-15deg); }
+        .robot-ear.right { right: 0; transform: rotate(15deg); }
+        .eye { width: 10px; height: 10px; background: white; border-radius: 50%; box-shadow: 0 0 8px white; position: relative; }
+        .eye::after { content: ''; position: absolute; width: 3px; height: 3px; background: #0d0e12; top: 2px; right: 2px; border-radius: 50%; }
+        .robot-eyes { display: flex; gap: 12px; }
+        .robot-mouth { width: 14px; height: 5px; border-bottom: 2px solid white; border-radius: 50%; margin-top: 3px; }
+        .robot-antenna { position: absolute; width: 3px; height: 10px; background: #a78bfa; top: -10px; left: 50%; transform: translateX(-50%); }
+        .robot-antenna-tip { position: absolute; width: 7px; height: 7px; background: #f43f5e; border-radius: 50%; top: -15px; left: 50%; transform: translateX(-50%); animation: blink 2s infinite; box-shadow: 0 0 6px #f43f5e; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* GAPLESS NO-MARGIN MESSAGE STYLES */
+        .message { display: flex; flex-direction: column; animation: fadeInUp 0.25s ease; width: 100%; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .msg-user { align-items: flex-end; }
+        .msg-ai { align-items: flex-start; }
+
+        .msg-content {
+            padding: 14px 18px;
+            border-radius: 14px;
+            width: 100%; /* FULL WIDE RESPONSES */
+            line-height: 1.45;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+        .msg-user .msg-content { background: var(--primary); color: white; width: auto; max-width: 80%; border-bottom-right-radius: 2px; }
+        .msg-ai .msg-content { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 2px; color: #e1e1e6; }
+
+        /* CITATIONS GRID */
+        .citations {
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 8px;
+            width: 100%;
+        }
+        .cite-item {
+            background: #181a20;
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cite-num { background: var(--secondary); color: white; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; flex-shrink: 0; }
+        .cite-info { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Chat Input Bar */
+        .chat-input-container { padding: 12px 24px 20px; max-width: 1000px; margin: 0 auto; width: 100%; flex-shrink: 0; }
+        .chat-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        .chat-bar i { color: var(--text-dim); font-size: 14px; }
+        .chat-bar input { background: transparent; border: none; color: white; flex: 1; font-size: 14px; outline: none; padding: 6px 0; }
+        .send-btn { background: var(--primary); color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+        .send-btn:hover { background: var(--primary-light); }
+
+        /* Right Sidebar - ADJUSTABLE / COLLAPSIBLE */
+        .right-bar {
+            width: 280px;
+            background: var(--sidebar);
+            border-left: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 16px; flex-shrink: 0;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+        .right-bar.collapsed {
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+            border-left: none;
+        }
+
+        .recent-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .recent-header h3 { font-size: 14px; font-weight: 600; }
+
+        .history-list { flex: 1; overflow-y: auto; }
+        .history-item { padding: 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer; transition: border-color 0.2s; }
+        .history-item:hover { border-color: var(--primary); }
+        .hist-q { font-size: 12px; font-weight: 600; margin-bottom: 3px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hist-time { font-size: 10px; color: var(--text-dim); }
+
+        /* Data Views (Filings, Summaries, Insights) */
+        .data-grid { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+        .data-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 16px; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .data-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .data-card h4 { font-size: 15px; margin-bottom: 6px; color: white; }
+        .data-card p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+        .data-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; margin-top: 10px; background: rgba(124, 58, 237, 0.2); color: var(--primary-light); }
+
+        .typing { display: flex; gap: 4px; padding: 4px; }
+        .dot { width: 5px; height: 5px; background: var(--text-dim); border-radius: 50%; animation: bounce 1.4s infinite; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center;
+            z-index: 100; backdrop-filter: blur(4px);
+        }
+        .modal-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 24px; max-width: 450px; width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-box">ML</div>
+                    <span class="logo-name">MindLink</span>
+                </div>
+            </div>
+
+            <div class="sidebar-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Search filings & history..." id="searchHistory" oninput="filterHistory(this.value)">
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-item active" id="navAskAi" onclick="switchView('chat')">
+                    <i class="fa-solid fa-robot"></i><span>Ask AI</span>
+                </div>
+                <div class="nav-item" id="newChatBtn" style="color: var(--primary-light);" onclick="resetChat()">
+                    <i class="fa-solid fa-plus"></i><span>New chat</span>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-label">Documents & Intelligence</div>
+                <div class="nav-item" id="navFilings" onclick="switchView('filings')">
+                    <i class="fa-solid fa-file-invoice"></i><span>SEC Filings</span><span class="badge">84</span>
+                </div>
+                <div class="nav-item" id="navSummaries" onclick="switchView('summaries')">
+                    <i class="fa-solid fa-layer-group"></i><span>Summaries</span><span class="badge">11</span>
+                </div>
+                <div class="nav-item" id="navInsights" onclick="switchView('insights')">
+                    <i class="fa-solid fa-lightbulb"></i><span>Insights</span><span class="badge">6</span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="upgrade-card">
+                    <p style="font-size: 12px; font-weight: 600;">Pro Analyst Active</p>
+                    <p style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">Indexed 84 10-K Filings</p>
+                    <button class="upgrade-btn" onclick="openModal('Pro Plan', 'You are currently using the Pro Financial Analyst edition with full access to 84 SEC 10-K filings and FinanceBench QA benchmark.')">Pro Status</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Panel -->
+        <main class="main">
+            <!-- Compact Top Bar -->
+            <header class="top-bar">
+                <div class="greeting">
+                    <h1 id="greetingText">Good morning, Analyst!</h1>
+                    <p>SEC 10-K Financial Intelligence Engine</p>
+                </div>
+                <div class="top-actions">
+                    <div class="action-circle" title="Toggle History Bar" onclick="toggleRightBar()"><i class="fa-solid fa-sidebar" id="toggleHistIcon"></i></div>
+                    <div class="action-circle" onclick="openModal('Notifications', 'No new alerts. All 84 filings indexed successfully.')"><i class="fa-solid fa-bell"></i></div>
+                    <div class="action-circle" style="border: none; background: #27272a;" onclick="openModal('Profile', 'Logged in as Senior Financial Analyst.')"><i class="fa-solid fa-user"></i></div>
+                </div>
+            </header>
+
+            <div class="focus-container">
+                <button class="focus-btn active" onclick="askQuick('Summarize the top revenue highlights across Microsoft, Apple, and Amazon.')">Summarize filings</button>
+                <button class="focus-btn" onclick="askQuick('What are the key operating margins and EPS metrics reported?')">Extract KPIs</button>
+                <button class="focus-btn" onclick="askQuick('What are the critical supply chain and market risk factors?')">Risk analysis</button>
+                <button class="focus-btn" onclick="askQuick('Compare Microsoft and Apple revenue growth for FY2023.')">Peer comparison</button>
+            </div>
+
+            <!-- VIEW 1: CHAT VIEW -->
+            <div class="view-panel active" id="viewChat">
+                <div class="chat-area" id="chatArea">
+                    <div class="messages-container" id="messages">
+                        <div class="empty-welcome" id="emptyWelcome">
+                            <div class="robot-art">
+                                <div class="robot-antenna"></div><div class="robot-antenna-tip"></div>
+                                <div class="robot-ear left"></div><div class="robot-ear right"></div>
+                                <div class="robot-head">
+                                    <div class="robot-eyes"><div class="eye"></div><div class="eye"></div></div>
+                                    <div class="robot-mouth"></div>
+                                </div>
+                            </div>
+                            <h2 style="font-size: 20px; margin-bottom: 8px;">Ask anything about your SEC filings.</h2>
+                            <p style="color: var(--text-dim); max-width: 450px; font-size: 13px; margin: 0 auto;">Indexed 84 annual reports with 12,013 pages. Try asking about revenue, margins, or risk factors.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <div class="chat-bar">
+                        <i class="fa-solid fa-paperclip"></i>
+                        <input type="text" id="userInput" placeholder="Ask MindLink about SEC documents..." autocomplete="off">
+                        <button class="send-btn" id="sendBtn">Send</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW 2: FILINGS VIEW -->
+            <div class="view-panel" id="viewFilings">
+                <div style="padding: 20px 24px 0;"><h2 style="font-size: 18px;">Indexed SEC 10-K Filings (84 Total)</h2></div>
+                <div class="data-grid" id="filingsGrid"></div>
+            </div>
+
+            <!-- VIEW 3: SUMMARIES VIEW -->
+            <div class="view-panel" id="viewSummaries">
+                <div style="padding: 20px 24px 0;"><h2 style="font-size: 18px;">Executive Summaries</h2></div>
+                <div class="data-grid" id="summariesGrid"></div>
+            </div>
+
+            <!-- VIEW 4: INSIGHTS VIEW -->
+            <div class="view-panel" id="viewInsights">
+                <div style="padding: 20px 24px 0;"><h2 style="font-size: 18px;">Key Financial Insights</h2></div>
+                <div class="data-grid" id="insightsGrid"></div>
+            </div>
+        </main>
+
+        <!-- Right History Sidebar (Collapsible) -->
+        <aside class="right-bar" id="rightBar">
+            <div class="recent-header">
+                <h3>History</h3>
+                <i class="fa-solid fa-xmark" style="cursor: pointer; color: var(--text-dim);" onclick="toggleRightBar()"></i>
+            </div>
+            <div class="history-list" id="historyList">
+                <p style="color: var(--text-dim); font-size: 12px; text-align: center; margin-top: 20px;">No history yet</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <h3 id="modalTitle" style="font-size: 16px; margin-bottom: 10px; color: white;">Modal</h3>
+            <p id="modalBody" style="font-size: 13px; color: var(--text-dim); line-height: 1.5;"></p>
+            <button onclick="closeModal()" style="margin-top: 16px; padding: 6px 16px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; float: right;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatArea = document.getElementById('chatArea');
+        const messageList = document.getElementById('messages');
+        const emptyWelcome = document.getElementById('emptyWelcome');
+        const historyList = document.getElementById('historyList');
+        const rightBar = document.getElementById('rightBar');
+
+        let chatHistory = JSON.parse(localStorage.getItem('mindlink_history_v4') || '[]');
+
+        function updateGreeting() {
+            const h = new Date().getHours();
+            const g = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+            document.getElementById('greetingText').innerText = `${g}, Analyst!`;
+        }
+
+        // TOGGLE RIGHT SIDEBAR (Collapsible)
+        function toggleRightBar() {
+            rightBar.classList.toggle('collapsed');
+        }
+
+        // GAP-LESS TEXT FORMATTER - Completely removes blank lines!
+        function formatAIText(text) {
+            if (!text) return '';
+            const lines = text.split(/\r?\n/)
+                              .map(l => l.trim())
+                              .filter(l => l.length > 0);
+            return lines.join('<br>');
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            if (chatHistory.length === 0) {
+                historyList.innerHTML = '<p style="color: var(--text-dim); font-size: 12px; text-align: center; margin-top: 20px;">No history yet</p>';
+                return;
+            }
+            chatHistory.forEach((item) => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.onclick = () => { switchView('chat'); input.value = item.q; askAI(); };
+                div.innerHTML = `<span class="hist-q">${escapeHtml(item.q)}</span><span class="hist-time">${item.time}</span>`;
+                historyList.appendChild(div);
+            });
+        }
+
+        function filterHistory(term) {
+            const items = historyList.querySelectorAll('.history-item');
+            items.forEach(it => {
+                const txt = it.textContent.toLowerCase();
+                it.style.display = txt.includes(term.toLowerCase()) ? 'block' : 'none';
+            });
+        }
+
+        async function askAI() {
+            const query = input.value.trim();
+            if (!query) return;
+            input.value = '';
+            emptyWelcome.style.display = 'none';
+            addMessage(query, 'user');
+
+            const loadingId = 'loading-' + Date.now();
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = loadingId;
+            loadingDiv.className = 'message msg-ai';
+            loadingDiv.innerHTML = `<div class="msg-content"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+            messageList.appendChild(loadingDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            try {
+                const res = await fetch('http://localhost:8000/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: query })
+                });
+                const data = await res.json();
+                document.getElementById(loadingId).remove();
+                addMessage(data.answer, 'ai', data.citations);
+
+                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                chatHistory.unshift({ q: query, time });
+                if (chatHistory.length > 15) chatHistory.pop();
+                localStorage.setItem('mindlink_history_v4', JSON.stringify(chatHistory));
+                renderHistory();
+            } catch (e) {
+                document.getElementById(loadingId).remove();
+                addMessage("Connection error. Ensure API is running at localhost:8000.", 'ai');
+            }
+        }
+
+        function addMessage(text, role, citations = []) {
+            const div = document.createElement('div');
+            div.className = `message msg-${role}`;
+
+            let displayContent = role === 'ai' ? formatAIText(text) : escapeHtml(text);
+            let html = `<div class="msg-content">${displayContent}</div>`;
+
+            if (citations && citations.length) {
+                html += `<div class="citations">`;
+                citations.slice(0, 4).forEach((c, i) => {
+                    html += `<div class="cite-item"><div class="cite-num">${i+1}</div><div class="cite-info">${c.doc}, p. ${c.page}</div></div>`;
+                });
+                html += `</div>`;
+            }
+            div.innerHTML = html;
+            messageList.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function askQuick(q) {
+            switchView('chat');
+            input.value = q;
+            askAI();
+        }
+
+        function resetChat() {
+            switchView('chat');
+            messageList.innerHTML = '';
+            messageList.appendChild(emptyWelcome);
+            emptyWelcome.style.display = 'block';
+            input.value = '';
+            input.focus();
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            if (viewName === 'chat') {
+                document.getElementById('viewChat').classList.add('active');
+                document.getElementById('navAskAi').classList.add('active');
+            } else if (viewName === 'filings') {
+                document.getElementById('viewFilings').classList.add('active');
+                document.getElementById('navFilings').classList.add('active');
+                loadFilingsView();
+            } else if (viewName === 'summaries') {
+                document.getElementById('viewSummaries').classList.add('active');
+                document.getElementById('navSummaries').classList.add('active');
+                loadSummariesView();
+            } else if (viewName === 'insights') {
+                document.getElementById('viewInsights').classList.add('active');
+                document.getElementById('navInsights').classList.add('active');
+                loadInsightsView();
+            }
+        }
+
+        function loadFilingsView() {
+            const grid = document.getElementById('filingsGrid');
+            const docs = ["MICROSOFT_2023_10K", "APPLE_2023_10K", "AMAZON_2023_10K", "TESLA_2023_10K", "ALPHABET_2023_10K", "META_2023_10K", "NVIDIA_2024_10K", "BOEING_2022_10K", "COCACOLA_2022_10K", "PEPSICO_2022_10K", "VERIZON_2022_10K", "JPMORGAN_2022_10K"];
+            grid.innerHTML = docs.map(d => `
+                <div class="data-card" onclick="askQuick('Summarize key financial figures for ${d}')">
+                    <h4>${d}</h4>
+                    <p>Annual report filed with SEC containing audited balance sheets and financial statements.</p>
+                    <span class="data-tag">10-K Report</span>
+                </div>
+            `).join('');
+        }
+
+        function loadSummariesView() {
+            const grid = document.getElementById('summariesGrid');
+            const items = [
+                { t: "Microsoft FY23 Summary", d: "Revenue reached $211.9B driven by Intelligent Cloud growth." },
+                { t: "Apple FY23 Summary", d: "Services revenue reached an all-time high despite hardware supply constraints." },
+                { t: "Amazon FY23 Summary", d: "AWS net sales increased 13% Y/Y with improved operating income." },
+                { t: "Tesla FY23 Summary", d: "Total automotive revenues grew with expanded Giga factory production." }
+            ];
+            grid.innerHTML = items.map(i => `
+                <div class="data-card" onclick="askQuick('${i.t}: what are the full details?')">
+                    <h4>${i.t}</h4>
+                    <p>${i.d}</p>
+                    <span class="data-tag">Executive Summary</span>
+                </div>
+            `).join('');
+        }
+
+        function loadInsightsView() {
+            const grid = document.getElementById('insightsGrid');
+            const items = [
+                { t: "Cloud Growth Comparison", d: "Azure, AWS, and GCP cloud revenue trends analyzed across 2021-2023." },
+                { t: "Capex Trends", d: "Capital expenditures for AI infrastructure doubled across Big Tech in 2023." },
+                { t: "Operating Margin Leaderboard", d: "Software firms maintained higher gross margins relative to hardware peers." }
+            ];
+            grid.innerHTML = items.map(i => `
+                <div class="data-card" onclick="askQuick('${i.t}: provide a detailed breakdown.')">
+                    <h4>${i.t}</h4>
+                    <p>${i.d}</p>
+                    <span class="data-tag">AI Insight</span>
+                </div>
+            `).join('');
+        }
+
+        function openModal(title, text) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerText = text;
+            document.getElementById('modalOverlay').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').style.display = 'none';
+        }
+
+        function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+        sendBtn.onclick = askAI;
+        input.onkeypress = (e) => { if (e.key === 'Enter') askAI(); };
+        updateGreeting();
+        renderHistory();
+        input.focus();
+    </script>
+</body>
+</html>

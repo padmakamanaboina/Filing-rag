@@ -1,0 +1,292 @@
+/* SEC Filings RAG - Web UI Styles */
+/* Modern, clean interface for financial document search */
+
+:root {
+    --primary: #667eea;
+    --primary-dark: #5a6fd6;
+    --secondary: #764ba2;
+    --success: #28a745;
+    --danger: #dc3545;
+    --text: #333;
+    --text-light: #666;
+    --bg: #f5f5f5;
+    --card-bg: white;
+    --border: #e1e5e9;
+    --shadow: rgba(0,0,0,0.1);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Header Styles */
+h1 {
+    color: white;
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 2.5em;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.subtitle {
+    color: rgba(255,255,255,0.9);
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 1.1em;
+}
+
+/* Search Box */
+.search-box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px var(--shadow);
+    margin-bottom: 20px;
+}
+
+.search-box input[type="text"] {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.search-box input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.25);
+}
+
+.search-box button {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white;
+    border: none;
+    padding: 14px 30px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.search-box button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+}
+
+.search-box button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+/* Example Buttons */
+.examples-container {
+    margin-top: 15px;
+}
+
+.examples-container h4 {
+    margin: 15px 0 10px 0;
+    color: white;
+}
+
+.example-btn {
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 5px;
+    transition: all 0.2s;
+}
+
+.example-btn:hover {
+    background: white;
+    transform: scale(1.05);
+}
+
+/* Results Container */
+#searchResults {
+    display: none;
+}
+
+/* Result Card */
+.result-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 20px var(--shadow);
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease-out;
+    border-left: 4px solid var(--primary);
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.question-title {
+    font-size: 1.1em;
+    margin: 0;
+    color: var(--text);
+    flex: 1;
+}
+
+.hit-badge {
+    background: var(--success);
+    color: white;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+/* Answer Section */
+.answer-section {
+    margin: 15px 0;
+}
+
+.answer-section h4 {
+    color: var(--primary);
+    margin: 0 0 10px 0;
+    font-size: 1em;
+}
+
+.answer-text {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.6;
+    color: var(--text);
+    border-left: 3px solid var(--primary);
+}
+
+/* Citations Section */
+.evidence-section {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.evidence-section h4 {
+    color: var(--primary);
+    margin: 0 0 10px 0;
+    font-size: 1em;
+}
+
+.citations-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.citation-item {
+    background: #e8f4f8;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border-left: 4px solid var(--primary);
+}
+
+.citation-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    margin-right: 8px;
+}
+
+.citation-info {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--text);
+}
+
+/* Statistics Bar */
+.stats {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.stats span {
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+/* Loading State */
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: white;
+}
+
+.loading p {
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+
+/* Error State */
+.error-message {
+    background: #fee;
+    border: 1px solid #fcc;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 20px 0;
+    color: #c33;
+    border-left: 4px solid var(--danger);
+}
+
+/* No Results */
+.no-results {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-light);
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+    .stats {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    h1 {
+        font-size: 2em;
+    }
+    
+    .search-box {
+        padding: 20px;
+    }
+    
+    .result-card {
+        padding: 15px;
+    }
+}

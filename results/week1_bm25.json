@@ -1,0 +1,805 @@
+{
+  "offset": 0,
+  "results": [
+    {
+      "config": "bm25 | chunk=page | global",
+      "n": 150,
+      "hit@1": 0.08,
+      "hit@5": 0.127,
+      "hit@10": 0.167,
+      "mrr@10": 0.103,
+      "failures": [
+        {
+          "id": "financebench_id_03029",
+          "question": "What is the FY2018 capital expenditure amount (in USD millions) for 3M? Give a response to the question by relying on the details shown in the cash flow statement.",
+          "gold": [
+            [
+              "3M_2018_10K",
+              59
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2023Q2_10Q",
+              69
+            ],
+            [
+              "3M_2022_10K",
+              36
+            ],
+            [
+              "3M_2018_10K",
+              82
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_04672",
+          "question": "Assume that you are a public equities analyst. Answer the following question by primarily using information that is shown in the balance sheet: what is the year end FY2018 net PPNE for 3M? Answer in USD billions.",
+          "gold": [
+            [
+              "3M_2018_10K",
+              57
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2018_10K",
+              98
+            ],
+            [
+              "3M_2023Q2_10Q",
+              17
+            ],
+            [
+              "PEPSICO_2023Q1_EARNINGS",
+              2
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00499",
+          "question": "Is 3M a capital-intensive business based on FY2022 data?",
+          "gold": [
+            [
+              "3M_2022_10K",
+              47
+            ],
+            [
+              "3M_2022_10K",
+              49
+            ],
+            [
+              "3M_2022_10K",
+              51
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2018_10K",
+              68
+            ],
+            [
+              "3M_2018_10K",
+              74
+            ],
+            [
+              "3M_2018_10K",
+              9
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_01226",
+          "question": "What drove operating margin change as of FY2022 for 3M? If operating margin is not a useful metric for a company like this, then please state that and explain why.",
+          "gold": [
+            [
+              "3M_2022_10K",
+              26
+            ]
+          ],
+          "top3": [
+            [
+              "CORNING_2022_10K",
+              149
+            ],
+            [
+              "3M_2018_10K",
+              36
+            ],
+            [
+              "CORNING_2022_10K",
+              117
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_01865",
+          "question": "If we exclude the impact of M&A, which segment has dragged down 3M's overall growth in 2022?",
+          "gold": [
+            [
+              "3M_2022_10K",
+              24
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2023Q2_10Q",
+              67
+            ],
+            [
+              "3M_2022_10K",
+              31
+            ],
+            [
+              "3M_2023Q2_10Q",
+              66
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00807",
+          "question": "Does 3M have a reasonably healthy liquidity profile based on its quick ratio for Q2 of FY2023? If the quick ratio is not relevant to measure liquidity, please state that and explain why.",
+          "gold": [
+            [
+              "3M_2023Q2_10Q",
+              4
+            ]
+          ],
+          "top3": [
+            [
+              "CORNING_2022_10K",
+              149
+            ],
+            [
+              "CORNING_2022_10K",
+              117
+            ],
+            [
+              "3M_2023Q2_10Q",
+              69
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_01858",
+          "question": "Does 3M maintain a stable trend of dividend distribution?",
+          "gold": [
+            [
+              "3M_2023Q2_10Q",
+              61
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2018_10K",
+              42
+            ],
+            [
+              "3M_2018_10K",
+              25
+            ],
+            [
+              "CVSHEALTH_2018_10K",
+              282
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_02987",
+          "question": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+          "gold": [
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              68
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              69
+            ]
+          ],
+          "top3": [
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              174
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              177
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              172
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_07966",
+          "question": "What is the FY2017 - FY2019 3 year average of capex as a % of revenue for Activision Blizzard? Answer in units of percents and round to one decimal place. Calculate (or extract) the answer from the statement of income and the cash flow statement.",
+          "gold": [
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              69
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              72
+            ]
+          ],
+          "top3": [
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              3
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              173
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              172
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_04735",
+          "question": "You are an investment banker and your only resource(s) to answer the following question is (are): the statement of financial position and the cash flow statement. Here's the question: what is the FY2015 operating cash flow ratio for Adobe? Operating cash flow ratio is defined as: cash from operations / total current liabilities. Round your answer to two decimal places.",
+          "gold": [
+            [
+              "ADOBE_2015_10K",
+              58
+            ],
+            [
+              "ADOBE_2015_10K",
+              62
+            ]
+          ],
+          "top3": [
+            [
+              "JPMORGAN_2022_10K",
+              352
+            ],
+            [
+              "JPMORGAN_2022_10K",
+              364
+            ],
+            [
+              "AMCOR_2020_10K",
+              101
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_07507",
+          "question": "What is Adobe's year-over-year change in unadjusted operating income from FY2015 to FY2016 (in units of percents and round to one decimal place)? Give a solution to the question by using the income statement.",
+          "gold": [
+            [
+              "ADOBE_2016_10K",
+              61
+            ]
+          ],
+          "top3": [
+            [
+              "ADOBE_2015_10K",
+              8
+            ],
+            [
+              "AMCOR_2020_10K",
+              57
+            ],
+            [
+              "JPMORGAN_2022_10K",
+              364
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_03856",
+          "question": "What is the FY2017 operating cash flow ratio for Adobe? Operating cash flow ratio is defined as: cash from operations / total current liabilities. Round your answer to two decimal places. Please utilize information provided primarily within the balance sheet and the cash flow statement.",
+          "gold": [
+            [
+              "ADOBE_2017_10K",
+              56
+            ],
+            [
+              "ADOBE_2017_10K",
+              60
+            ]
+          ],
+          "top3": [
+            [
+              "CORNING_2020_10K",
+              42
+            ],
+            [
+              "CORNING_2021_10K",
+              40
+            ],
+            [
+              "AMCOR_2020_10K",
+              101
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00438",
+          "question": "Does Adobe have an improving operating margin profile as of FY2022? If operating margin is not a useful metric for a company like this, then state that and explain why.",
+          "gold": [
+            [
+              "ADOBE_2022_10K",
+              53
+            ]
+          ],
+          "top3": [
+            [
+              "CORNING_2022_10K",
+              149
+            ],
+            [
+              "CORNING_2022_10K",
+              117
+            ],
+            [
+              "COCACOLA_2022_10K",
+              47
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00591",
+          "question": "Does Adobe have an improving Free cashflow conversion as of FY2022?",
+          "gold": [
+            [
+              "ADOBE_2022_10K",
+              56
+            ]
+          ],
+          "top3": [
+            [
+              "ADOBE_2016_10K",
+              9
+            ],
+            [
+              "ADOBE_2015_10K",
+              8
+            ],
+            [
+              "ADOBE_2017_10K",
+              10
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00540",
+          "question": "Roughly how many times has AES Corporation sold its inventory in FY2022? Calculate inventory turnover ratio for the FY2022; if conventional inventory management is not meaningful for the company then state that and explain why.",
+          "gold": [
+            [
+              "AES_2022_10K",
+              129
+            ],
+            [
+              "AES_2022_10K",
+              131
+            ]
+          ],
+          "top3": [
+            [
+              "AES_2022_10K",
+              32
+            ],
+            [
+              "AES_2022_10K",
+              4
+            ],
+            [
+              "CORNING_2022_10K",
+              149
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "config": "bm25 | chunk=page | oracle-doc",
+      "n": 150,
+      "hit@1": 0.127,
+      "hit@5": 0.313,
+      "hit@10": 0.453,
+      "mrr@10": 0.208,
+      "failures": [
+        {
+          "id": "financebench_id_03029",
+          "question": "What is the FY2018 capital expenditure amount (in USD millions) for 3M? Give a response to the question by relying on the details shown in the cash flow statement.",
+          "gold": [
+            [
+              "3M_2018_10K",
+              59
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2018_10K",
+              82
+            ],
+            [
+              "3M_2018_10K",
+              48
+            ],
+            [
+              "3M_2018_10K",
+              42
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_04672",
+          "question": "Assume that you are a public equities analyst. Answer the following question by primarily using information that is shown in the balance sheet: what is the year end FY2018 net PPNE for 3M? Answer in USD billions.",
+          "gold": [
+            [
+              "3M_2018_10K",
+              57
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2018_10K",
+              98
+            ],
+            [
+              "3M_2018_10K",
+              63
+            ],
+            [
+              "3M_2018_10K",
+              104
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00499",
+          "question": "Is 3M a capital-intensive business based on FY2022 data?",
+          "gold": [
+            [
+              "3M_2022_10K",
+              47
+            ],
+            [
+              "3M_2022_10K",
+              49
+            ],
+            [
+              "3M_2022_10K",
+              51
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2022_10K",
+              60
+            ],
+            [
+              "3M_2022_10K",
+              57
+            ],
+            [
+              "3M_2022_10K",
+              40
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_01226",
+          "question": "What drove operating margin change as of FY2022 for 3M? If operating margin is not a useful metric for a company like this, then please state that and explain why.",
+          "gold": [
+            [
+              "3M_2022_10K",
+              26
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2022_10K",
+              18
+            ],
+            [
+              "3M_2022_10K",
+              86
+            ],
+            [
+              "3M_2022_10K",
+              95
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_01865",
+          "question": "If we exclude the impact of M&A, which segment has dragged down 3M's overall growth in 2022?",
+          "gold": [
+            [
+              "3M_2022_10K",
+              24
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2022_10K",
+              31
+            ],
+            [
+              "3M_2022_10K",
+              32
+            ],
+            [
+              "3M_2022_10K",
+              18
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00807",
+          "question": "Does 3M have a reasonably healthy liquidity profile based on its quick ratio for Q2 of FY2023? If the quick ratio is not relevant to measure liquidity, please state that and explain why.",
+          "gold": [
+            [
+              "3M_2023Q2_10Q",
+              4
+            ]
+          ],
+          "top3": [
+            [
+              "3M_2023Q2_10Q",
+              69
+            ],
+            [
+              "3M_2023Q2_10Q",
+              70
+            ],
+            [
+              "3M_2023Q2_10Q",
+              53
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_02987",
+          "question": "What is the FY2019 fixed asset turnover ratio for Activision Blizzard? Fixed asset turnover ratio is defined as: FY2019 revenue / (average PP&E between FY2018 and FY2019). Round your answer to two decimal places. Base your judgments on the information provided primarily in the statement of income and the statement of financial position.",
+          "gold": [
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              68
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              69
+            ]
+          ],
+          "top3": [
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              174
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              177
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              172
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_07966",
+          "question": "What is the FY2017 - FY2019 3 year average of capex as a % of revenue for Activision Blizzard? Answer in units of percents and round to one decimal place. Calculate (or extract) the answer from the statement of income and the cash flow statement.",
+          "gold": [
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              69
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              72
+            ]
+          ],
+          "top3": [
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              3
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              173
+            ],
+            [
+              "ACTIVISIONBLIZZARD_2019_10K",
+              172
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_04735",
+          "question": "You are an investment banker and your only resource(s) to answer the following question is (are): the statement of financial position and the cash flow statement. Here's the question: what is the FY2015 operating cash flow ratio for Adobe? Operating cash flow ratio is defined as: cash from operations / total current liabilities. Round your answer to two decimal places.",
+          "gold": [
+            [
+              "ADOBE_2015_10K",
+              58
+            ],
+            [
+              "ADOBE_2015_10K",
+              62
+            ]
+          ],
+          "top3": [
+            [
+              "ADOBE_2015_10K",
+              72
+            ],
+            [
+              "ADOBE_2015_10K",
+              73
+            ],
+            [
+              "ADOBE_2015_10K",
+              75
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_07507",
+          "question": "What is Adobe's year-over-year change in unadjusted operating income from FY2015 to FY2016 (in units of percents and round to one decimal place)? Give a solution to the question by using the income statement.",
+          "gold": [
+            [
+              "ADOBE_2016_10K",
+              61
+            ]
+          ],
+          "top3": [
+            [
+              "ADOBE_2016_10K",
+              15
+            ],
+            [
+              "ADOBE_2016_10K",
+              8
+            ],
+            [
+              "ADOBE_2016_10K",
+              7
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_03856",
+          "question": "What is the FY2017 operating cash flow ratio for Adobe? Operating cash flow ratio is defined as: cash from operations / total current liabilities. Round your answer to two decimal places. Please utilize information provided primarily within the balance sheet and the cash flow statement.",
+          "gold": [
+            [
+              "ADOBE_2017_10K",
+              56
+            ],
+            [
+              "ADOBE_2017_10K",
+              60
+            ]
+          ],
+          "top3": [
+            [
+              "ADOBE_2017_10K",
+              74
+            ],
+            [
+              "ADOBE_2017_10K",
+              76
+            ],
+            [
+              "ADOBE_2017_10K",
+              66
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00438",
+          "question": "Does Adobe have an improving operating margin profile as of FY2022? If operating margin is not a useful metric for a company like this, then state that and explain why.",
+          "gold": [
+            [
+              "ADOBE_2022_10K",
+              53
+            ]
+          ],
+          "top3": [
+            [
+              "ADOBE_2022_10K",
+              37
+            ],
+            [
+              "ADOBE_2022_10K",
+              22
+            ],
+            [
+              "ADOBE_2022_10K",
+              61
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00591",
+          "question": "Does Adobe have an improving Free cashflow conversion as of FY2022?",
+          "gold": [
+            [
+              "ADOBE_2022_10K",
+              56
+            ]
+          ],
+          "top3": [
+            [
+              "ADOBE_2022_10K",
+              5
+            ],
+            [
+              "ADOBE_2022_10K",
+              9
+            ],
+            [
+              "ADOBE_2022_10K",
+              10
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_00540",
+          "question": "Roughly how many times has AES Corporation sold its inventory in FY2022? Calculate inventory turnover ratio for the FY2022; if conventional inventory management is not meaningful for the company then state that and explain why.",
+          "gold": [
+            [
+              "AES_2022_10K",
+              129
+            ],
+            [
+              "AES_2022_10K",
+              131
+            ]
+          ],
+          "top3": [
+            [
+              "AES_2022_10K",
+              32
+            ],
+            [
+              "AES_2022_10K",
+              4
+            ],
+            [
+              "AES_2022_10K",
+              3
+            ]
+          ]
+        },
+        {
+          "id": "financebench_id_10420",
+          "question": "Based on the information provided primarily in the statement of financial position and the statement of income, what is AES's FY2022 return on assets (ROA)? ROA is defined as: FY2022 net income / (average total assets between FY2021 and FY2022). Round your answer to two decimal places.",
+          "gold": [
+            [
+              "AES_2022_10K",
+              129
+            ],
+            [
+              "AES_2022_10K",
+              131
+            ]
+          ],
+          "top3": [
+            [
+              "AES_2022_10K",
+              170
+            ],
+            [
+              "AES_2022_10K",
+              110
+            ],
+            [
+              "AES_2022_10K",
+              194
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

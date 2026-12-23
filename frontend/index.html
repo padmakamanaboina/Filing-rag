@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindLink — Filings RAG</title>
+<style>
+  :root{
+    --bg:#171717; --panel:#1e1e1e; --panel2:#232323; --panel3:#2a2a2a;
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+    --text:#f2f2f2; --muted:#9a9a9a; --faint:#6f6f6f;
+    --purple:#7c5cff; --purple2:#8b5cf6; --purple-bright:#a855f7;
+    --green:#4ade80; --green-bg:#22c55e; --blue:#60a5fa; --yellow:#facc15; --orange:#f97316;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:radial-gradient(1200px 700px at 50% 0%, #202020 0%, var(--bg) 55%);
+    color:var(--text); overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select{font-family:inherit;color:inherit}
+  svg{display:block;flex:none}
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:99px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .app{
+    height:100vh; margin:18px; border:1px solid var(--line2); border-radius:22px;
+    background:linear-gradient(180deg,#1b1b1b,#191919);
+    display:grid; grid-template-columns:250px 1fr 330px; overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.55);
+  }
+
+  .sidebar{border-right:1px solid var(--line); display:flex; flex-direction:column; padding:18px 14px 14px; min-height:0}
+  .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;border-bottom:1px solid var(--line)}
+  .brand .logo{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:20px;height:20px}
+  .brand .logo i{background:#fff;border-radius:2px}
+  .brand .logo i:nth-child(2){opacity:.55}.brand .logo i:nth-child(3){opacity:.75}.brand .logo i:nth-child(4){opacity:.35}
+  .brand b{font-size:17px;font-weight:650;letter-spacing:.1px}
+  .brand .collapse{margin-left:auto;color:var(--muted);padding:5px;border-radius:7px}
+  .brand .collapse:hover{background:var(--panel3);color:var(--text)}
+  .search{margin:14px 2px 12px;display:flex;align-items:center;gap:8px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:9px;padding:8px 10px;color:var(--faint)}
+  .search input{flex:1;background:none;border:none;outline:none;font-size:13px;color:var(--text);min-width:0}
+  .search input::placeholder{color:var(--faint)}
+  .search kbd{font-size:10px;color:var(--muted);border:1px solid var(--line2);border-radius:4px;padding:1px 5px}
+  .nav{overflow-y:auto;min-height:0}
+  .nav-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 10px;border-radius:9px;
+    font-size:13.5px;color:#d8d8d8;text-align:left;transition:.15s}
+  .nav-item:hover{background:var(--panel2)}
+  .nav-item.active{background:var(--panel3);box-shadow:inset 0 0 0 1px var(--line2)}
+  .nav-item .count{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  .nav-item .chev{margin-left:auto;color:var(--muted)}
+  .dot-alert{margin-left:auto;width:8px;height:8px;border-radius:99px;background:var(--orange)}
+  .subnav{margin:2px 0 4px 16px;padding-left:14px;border-left:1px solid var(--line2);display:flex;flex-direction:column;gap:1px}
+  .subnav button{display:flex;align-items:center;gap:9px;padding:8px 8px;font-size:12.5px;color:#cfcfcf;border-radius:7px;text-align:left}
+  .subnav button:hover{background:var(--panel2);color:#fff}
+  .nav-sep{height:1px;background:var(--line);margin:12px 4px}
+  .context-card{margin-top:auto;border:1px solid rgba(139,92,246,.35);border-radius:12px;padding:14px;
+    background:linear-gradient(160deg,rgba(124,92,255,.14),rgba(124,92,255,.03))}
+  .context-card h4{font-size:13.5px;font-weight:600}
+  .context-card p{font-size:11.5px;color:var(--muted);margin:4px 0 12px}
+  .upgrade{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:9px;
+    background:linear-gradient(90deg,var(--purple),var(--purple2));font-size:13px;font-weight:600;color:#fff;transition:.15s}
+  .upgrade:hover{filter:brightness(1.12)}
+
+  .main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:22px 26px 16px}
+  .main-head{display:flex;align-items:flex-start}
+  .greeting h1{font-size:26px;font-weight:650;letter-spacing:-.2px}
+  .greeting p{font-size:13px;color:var(--muted);margin-top:3px}
+  .head-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .icon-btn{position:relative;width:40px;height:40px;border-radius:11px;background:var(--panel3);
+    border:1px solid var(--line);display:grid;place-items:center;color:#ddd;transition:.15s}
+  .icon-btn:hover{background:#333;color:#fff}
+  .icon-btn .ping{position:absolute;top:7px;right:8px;width:6px;height:6px;border-radius:99px;background:var(--green)}
+  .head-sep{width:1px;height:22px;background:var(--line2)}
+  .focus-label{font-size:15px;font-weight:600;margin:18px 0 11px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 16px;border-radius:99px;font-size:13px;color:#ddd;background:var(--panel2);
+    border:1px solid var(--line2);transition:.15s}
+  .chip:hover{background:var(--panel3)}
+  .chip.active{background:var(--green-bg);border-color:var(--green-bg);color:#06210f;font-weight:600}
+
+  .stage{flex:1;min-height:0;margin-top:18px;border:1px solid var(--line);border-radius:18px;background:var(--panel);
+    display:flex;flex-direction:column;overflow:hidden}
+  .stage-head{display:flex;align-items:flex-start;padding:18px 20px 6px}
+  .stage-head h2{font-size:16.5px;font-weight:600;line-height:1.35;max-width:520px}
+  .stage-head .refresh{margin-left:auto;color:var(--muted);padding:6px;border-radius:8px}
+  .stage-head .refresh:hover{background:var(--panel3);color:#fff}
+  .thread{flex:1;min-height:0;overflow-y:auto;padding:8px 20px 14px}
+  .typing-row{display:flex;align-items:center;gap:14px;padding:6px 0 2px}
+  .typing-row .wait{font-size:12px;color:var(--muted)}
+  .msg{display:flex;justify-content:flex-end;margin:10px 0}
+  .bubble{max-width:62%;background:var(--panel3);border:1px solid var(--line2);border-radius:13px;
+    padding:12px 16px;font-size:14px;line-height:1.5;color:#eee}
+  .bot-card{border:1px solid var(--line);border-radius:13px;background:var(--panel2);padding:14px 16px;margin:10px 0}
+  .bot-card p{font-size:14px;line-height:1.6;color:#e6e6e6}
+  .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.4px;padding:3px 8px;border-radius:6px;margin-bottom:9px}
+  .tag-goal{background:#e9d5ff;color:#3b0764}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:11px;color:var(--muted)}
+  .meta-row .pill{border:1px solid var(--line2);border-radius:99px;padding:3px 9px;background:var(--panel)}
+  .sources{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .source{display:flex;gap:9px;align-items:flex-start;font-size:12px;color:#c9c9c9;background:var(--panel);
+    border:1px solid var(--line);border-radius:9px;padding:9px 11px;line-height:1.45}
+  .source b{color:#fff;font-weight:600}
+  .source .pg{color:var(--purple-bright);font-weight:700;flex:none}
+  .phase{display:flex;align-items:center;gap:10px;padding:13px 2px;border-top:1px solid var(--line)}
+  .phase:first-of-type{border-top:none}
+  .phase .p-main{min-width:0}
+  .phase h5{font-size:13.5px;font-weight:600}
+  .phase p{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .phase .status{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12px;color:#ddd;flex:none}
+  .phase .status .ok{color:var(--green)}
+  .composer{margin:10px 14px 14px;display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#262626,#222);
+    border:1px solid var(--line2);border-radius:14px;padding:12px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .composer .c-btn{width:40px;height:40px;border-radius:9px;display:grid;place-items:center;color:var(--muted);transition:.15s}
+  .composer .c-btn:hover{background:var(--panel3);color:#fff}
+  .composer .c-sep{width:1px;height:24px;background:var(--line2);margin:0 4px}
+  .composer input{flex:1;min-width:0;background:none;border:none;outline:none;font-size:16px;color:var(--text);padding:8px 6px}
+  .composer input::placeholder{color:var(--faint)}
+  .send{background:linear-gradient(90deg,var(--purple),var(--purple2));color:#fff;font-size:15px;font-weight:600;
+    padding:12px 28px;border-radius:12px;transition:.15s}
+  .send:hover:not(:disabled){filter:brightness(1.15)}
+  .send:disabled{opacity:.45;cursor:not-allowed}
+  .empty-state{padding:26px 10px 10px;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .empty-state b{color:#ddd}
+  .suggest{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .suggest button{font-size:12.5px;color:#ddd;background:var(--panel2);border:1px solid var(--line2);
+    border-radius:99px;padding:7px 13px;transition:.15s}
+  .suggest button:hover{background:var(--panel3);border-color:var(--purple)}
+
+  .rail{border-left:1px solid var(--line);padding:20px 16px 14px;display:flex;flex-direction:column;min-height:0}
+  .rail h3{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;padding:0 2px}
+  .filters-label{font-size:12px;color:var(--muted);margin:16px 2px 9px}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .filters select{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:9px 10px;
+    font-size:12.5px;outline:none;cursor:pointer;appearance:none}
+  .conv-list{margin-top:16px;overflow-y:auto;min-height:0;padding-right:2px}
+  .conv{display:flex;gap:10px;width:100%;text-align:left;padding:9px 8px;border-radius:9px;font-size:13px;
+    color:#dcdcdc;line-height:1.45;transition:.15s}
+  .conv:hover{background:var(--panel2)}
+  .conv .num{color:var(--faint);flex:none;font-size:12px;padding-top:1px}
+  .conv.active{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line2)}
+  .conv .kind{margin-left:auto;font-size:10px;color:var(--faint);flex:none;padding-top:2px}
+  .rail-sep{height:1px;background:var(--line);margin:14px 2px}
+  .job{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:13px 14px;margin:0 2px 11px;cursor:pointer;transition:.15s}
+  .job:hover{border-color:var(--line2);background:var(--panel3)}
+  .job-top{display:flex;align-items:center}
+  .job .badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px;color:#0b0b0b}
+  .badge.b-blue{background:var(--blue)} .badge.b-green{background:var(--green)} .badge.b-yellow{background:var(--yellow)}
+  .job .dots{margin-left:auto;color:var(--faint);letter-spacing:1px;font-size:11px}
+  .job h5{font-size:13.5px;font-weight:600;margin:10px 0 4px}
+  .job p{font-size:12px;color:var(--muted);line-height:1.5}
+  .job .pg-chip{display:inline-block;margin-top:9px;font-size:11px;color:#cdbffa;background:rgba(124,92,255,.14);
+    border:1px solid rgba(124,92,255,.35);border-radius:99px;padding:3px 10px}
+  .rail-foot{margin-top:auto;font-size:11px;color:var(--faint);padding:6px 4px 0;line-height:1.6}
+  .rail-foot .live{color:var(--green)}
+
+  .drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:none;z-index:50}
+  .drawer.open{display:block}
+  .drawer-panel{position:absolute;left:270px;top:38px;bottom:38px;width:480px;max-width:88vw;background:#1e1e1e;
+    border:1px solid var(--line2);border-radius:16px;padding:20px;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .drawer-panel h3{font-size:16px}
+  .drawer-panel .sub{font-size:12px;color:var(--muted);margin:4px 0 14px;line-height:1.5}
+  .doc-row{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:11px;
+    background:var(--panel2);padding:11px 13px;margin-bottom:9px}
+  .doc-row .ic{width:34px;height:34px;border-radius:9px;background:rgba(239,68,68,.14);color:#f87171;
+    display:grid;place-items:center;font-size:10px;font-weight:800}
+  .doc-row b{font-size:13px;display:block}
+  .doc-row span{font-size:11.5px;color:var(--muted)}
+  .doc-row .del{margin-left:auto;color:var(--faint);padding:6px;border-radius:7px}
+  .doc-row .del:hover{color:#f87171;background:var(--panel3)}
+  .drop{border:1.5px dashed var(--line2);border-radius:12px;padding:20px;text-align:center;color:var(--muted);
+    font-size:12.5px;line-height:1.6;margin-bottom:14px;transition:.15s}
+  .drop.over{border-color:var(--purple);background:rgba(124,92,255,.08);color:#ddd}
+  .close-drawer{position:absolute;top:14px;right:14px;color:var(--muted);padding:6px;border-radius:8px}
+  .close-drawer:hover{background:var(--panel3);color:#fff}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;
+    background:#262626;border:1px solid var(--line2);border-radius:11px;padding:11px 18px;font-size:13px;z-index:99;
+    transition:.25s;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:1180px){ .app{grid-template-columns:230px 1fr 280px} }
+  @media (max-width:980px){ .app{grid-template-columns:64px 1fr} .rail{display:none}
+    .sidebar .brand b,.sidebar .search,.sidebar .nav-item span,.sidebar .context-card{display:none} }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo"><i></i><i></i><i></i><i></i></span>
+      <b>MindLink</b>
+      <button class="collapse" title="Collapse" onclick="toast('Sidebar collapse is decorative in this build')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+    </div>
+
+    <label class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="navSearch" placeholder="Search" oninput="filterDocs(this.value)">
+      <kbd>&#8984;K</kbd>
+    </label>
+
+    <nav class="nav">
+      <button class="nav-item active" id="navAsk">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span>Ask AI</span>
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
+      <div class="subnav" id="askSub">
+        <button onclick="newChat()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>New chat</button>
+        <button onclick="document.getElementById('convList').scrollIntoView({behavior:'smooth'})"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>Recent chats</button>
+        <button onclick="resumeContext()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>Continue previous context</button>
+      </div>
+
+      <button class="nav-item" onclick="openDrawer('documents')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+        <span>Documents</span><span class="count" id="docCountNav"></span>
+      </button>
+      <button class="nav-item" onclick="openDrawer('documents')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+        <span>Summaries</span><span class="count" id="sumCountNav">11</span>
+      </button>
+      <button class="nav-item" onclick="toast('Sessions are tracked in Recent conversations')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Sessions</span>
+      </button>
+      <button class="nav-item" onclick="openDrawer('insights')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/><path d="M19 15l.9 2.6L22 18.5l-2.1.9L19 22l-.9-2.6L16 18.5l2.1-.9z"/></svg>
+        <span>Insights</span><span class="count" id="insCountNav">6</span>
+      </button>
+      <button class="nav-item" onclick="toggleActivity()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span>Activity</span><span class="count" id="actCountNav">3</span>
+      </button>
+      <button class="nav-item" onclick="toast('Integrations: SEC EDGAR / FinanceBench download via scripts\\download.bat')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span>Integrations</span>
+      </button>
+
+      <div class="nav-sep"></div>
+      <button class="nav-item" onclick="openDrawer('documents')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 7.6 9a1.7 1.7 0 0 0 .34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H12a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.55 1z"/></svg>
+        <span>Workspace</span>
+      </button>
+      <button class="nav-item" onclick="toast('Filings RAG · FinanceBench sample · noncommercial license')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg>
+        <span>Access</span><span class="dot-alert"></span>
+      </button>
+    </nav>
+
+    <div class="context-card">
+      <h4>Context view -</h4>
+      <p>see how your ideas connect.</p>
+      <button class="upgrade" onclick="toast('Pro plan — demo build, everything is already unlocked')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"/></svg>
+        Upgrade Pro Plan
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main-head">
+      <div class="greeting">
+        <h1 id="greeting">Good evening!</h1>
+        <p>What would you like to explore today?</p>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" title="Notifications" onclick="toast('3 background jobs finished — see the right panel')">
+          <span class="ping"></span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+        </button>
+        <span class="head-sep"></span>
+        <button class="icon-btn" title="Favourite" onclick="toggleFav(this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="focus-label" style="display:none">Choose your focus</div>
+    <div class="chips" id="focusChips" style="display:none">
+      <button class="chip active" data-intent="summarize" data-q="Give me a one-page summary of Acme fiscal 2020 results: revenue, income and margin.">Summarize reports</button>
+      <button class="chip" data-intent="insights" data-q="Extract the key insights about risk factors across the filings.">Extract key insights</button>
+      <button class="chip" data-intent="compare" data-q="Compare Acme and Bolt capital expenditure in fiscal 2020.">Compare projects</button>
+      <button class="chip" data-intent="answer" data-q="What dividend per share did Core pay in fiscal 2021?">Answer questions</button>
+      <button class="chip" data-intent="draft" data-q="Draft a short memo on Core goodwill impairment and headcount in fiscal 2021.">Draft documents</button>
+    </div>
+
+    <section class="stage">
+      <div class="stage-head">
+        <h2 id="stageTitle">Ask something about your workspace or documents.</h2>
+        <button class="refresh" title="Regenerate / reset view" onclick="regenerate()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+
+      <div class="thread" id="thread">
+        <div class="typing-row" id="idleRow">
+          <svg width="120" height="62" viewBox="0 0 140 72" fill="none">
+            <path d="M18 34c0-13 13-24 32-24s32 11 32 24c0 8-5 13-11 15H29c-6-2-11-7-11-15z" fill="#7c3aed"/>
+            <path d="M18 34c-5 1-8 6-6 11 1.6 4 7 6 10 4" fill="#6d28d9"/>
+            <circle cx="42" cy="33" r="4.5" fill="#fff"/><circle cx="62" cy="33" r="4.5" fill="#fff"/>
+            <path d="M40 47c6 3 18 3 24 0" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>
+            <rect x="30" y="50" width="44" height="16" rx="8" fill="#5b21b6"/>
+            <path d="M52 58c3-5 10-5 13 0-4 3-9 3-13 0z" fill="#38bdf8"/>
+            <circle cx="14" cy="30" r="4" fill="#ec4899"/>
+          </svg>
+          <span class="wait">... Wait a minute</span>
+        </div>
+
+        <div id="welcomeCard">
+          <div class="bot-card">
+            <span class="tag tag-goal">GOAL</span>
+            <p id="goalText">Deliver a unified, intelligent workspace that connects all company knowledge and enables contextual answers in real time.</p>
+          </div>
+          <div class="collapsible" id="phaseList">
+            <div class="phase">
+              <div class="p-main"><h5>Phase 1 — Integrations</h5><p>Connect Google Drive, Notion, Slack and Confluence as data sources.</p></div>
+              <div class="status"><svg class="ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>Completed</div>
+            </div>
+            <div class="phase">
+              <div class="p-main"><h5>Phase 2 — Contextual chat</h5><p>Launch Ask AI interface with smart document linking and reference citations.</p></div>
+              <div class="status"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#22c55e"/></svg>In Progress</div>
+            </div>
+            <div class="phase">
+              <div class="p-main"><h5>Phase 3 — Hybrid retrieval over SEC filings</h5><p>BM25 + dense vectors fused with RRF, company filter and cross-encoder reranking.</p></div>
+              <div class="status"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#22c55e"/></svg>In Progress</div>
+            </div>
+            <div class="phase">
+              <div class="p-main"><h5>Phase 4 — Team insights</h5><p>Share insight clusters and generated reports across the workspace.</p></div>
+              <div class="status"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#525252"/></svg>Planned</div>
+            </div>
+          </div>
+          <div class="empty-state">
+            <b>Filings RAG workspace</b> — hybrid search over SEC 10-K filings (FinanceBench sample).
+            <div class="suggest">
+              <button onclick="quickAsk(this)">What was Acme capital expenditure in fiscal 2020?</button>
+              <button onclick="quickAsk(this)">What dividend per share did Core pay?</button>
+              <button onclick="quickAsk(this)">Summarize Bolt legal proceedings</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="chatLog"></div>
+      </div>
+
+      <form class="composer" id="composer">
+        <button type="button" class="c-btn" title="Attach / upload a 10-K PDF" onclick="document.getElementById('fileInput').click()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M3.5 9h17M3.5 15h17"/></svg>
+        </button>
+        <span class="c-sep"></span>
+        <button type="button" class="c-btn" title="Enhance prompt (clean query)" onclick="enhancePrompt()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4V2m0 20v-2m5-15 1.5-1.5M4 20l1.5-1.5M20 9h2M2 15h2"/><path d="m14.7 6.3 3-3L21 6.6l-3 3z"/><path d="m5 21 2-6 9.5-9.5a2.1 2.1 0 0 1 3 3L10 18z"/></svg>
+        </button>
+        <input id="askInput" placeholder="Ask mindlink..." autocomplete="off">
+        <button type="button" class="c-btn" title="Voice (browser speech)" onclick="voiceAsk()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+        </button>
+        <span class="c-sep"></span>
+        <button class="send" id="sendBtn" type="submit">Send</button>
+      </form>
+      <input type="file" id="fileInput" accept=".pdf" hidden>
+    </section>
+  </main>
+
+  <aside class="rail">
+    <h3>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg>
+      Recent conversations
+    </h3>
+    <div class="filters-label">Filters:</div>
+    <div class="filters">
+      <select id="filterDocs" onchange="renderConversations()">
+        <option value="all">Docs</option>
+        <option value="documents">Documents</option>
+        <option value="summary">Summaries</option>
+      </select>
+      <select id="filterKind" onchange="renderConversations()">
+        <option value="all">Summaries</option>
+        <option value="summary">Summaries</option>
+        <option value="insights">Insights</option>
+        <option value="compare">Comparisons</option>
+        <option value="draft">Drafts</option>
+        <option value="answer">Answers</option>
+      </select>
+    </div>
+
+    <div class="conv-list" id="convList"></div>
+    <div class="rail-sep"></div>
+
+    <article class="job" onclick="runJob('mapping')">
+      <div class="job-top"><span class="badge b-blue">Mapping</span><span class="dots">•••</span></div>
+      <h5>Knowledge graph update</h5>
+      <p>Mapping new links between product and design teams.</p>
+    </article>
+    <article class="job" onclick="runJob('analyzing')">
+      <div class="job-top"><span class="badge b-green">Analyzing</span><span class="dots">•••</span></div>
+      <h5>Cross-referencing 12 documents</h5>
+      <p>Finding repeating insights across internal reports.</p>
+    </article>
+    <article class="job" onclick="runJob('review')">
+      <div class="job-top"><span class="badge b-yellow">Ready to review</span><span class="dots">•••</span></div>
+      <h5>Generated insight cluster: “AI Strategy 2025”</h5>
+      <p>Extracted patterns and themes from R&amp;D notes.</p>
+    </article>
+
+    <div class="rail-foot" id="railFoot"><span class="live">●</span> Connecting to filings-rag API...</div>
+  </aside>
+</div>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer-panel">
+    <button class="close-drawer" onclick="closeDrawer()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <h3 id="drawerTitle">Documents</h3>
+    <p class="sub" id="drawerSub">SEC 10-K filings indexed for hybrid search. Upload a PDF to index it instantly.</p>
+    <div class="drop" id="dropZone">Drag &amp; drop a 10-K PDF here, or
+      <button style="color:#a855f7;font-weight:600" onclick="document.getElementById('fileInput').click()">browse files</button><br>
+      <span style="font-size:11px">Text is extracted with PyMuPDF and chunked into 200-word windows.</span>
+    </div>
+    <div id="docList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const API = location.protocol === "file:" ? "http://127.0.0.1:8000" : "";
+let conversations = [], documents = [], activeIntent = "summarize", favOn = false;
+let lastQuestion = "", companyFilter = null, searchText = "";
+
+(function(){ const h = new Date().getHours();
+  const g = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  $("#greeting").textContent = g + "!";
+})();
+
+let toastTimer;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 2600); }
+
+document.querySelectorAll("#focusChips .chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll("#focusChips .chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    activeIntent = chip.dataset.intent;
+    $("#stageTitle").textContent = chip.textContent.trim() === "Summarize reports"
+      ? "Ask something about your workspace or documents."
+      : chip.textContent.trim() + " — ask about your filings.";
+    const q = chip.dataset.q;
+    if (q) ask(q);
+  });
+});
+
+const DEMO = {
+  "ACME_2020_10K": { company:"Acme Corporation", pages:[
+    "Acme Corporation fiscal 2020 results. Total revenue grew to 1,577 million dollars in fiscal 2020, driven by subscription growth. Net income was 214 million. Gross margin improved to 38 percent.",
+    "Acme capital expenditure was 320 million dollars in 2020, primarily for data centres and platform investment. Research and development expense reached 410 million, up 12 percent year over year.",
+    "Risk factors: Acme faces supply chain disruption, foreign exchange headwinds, and increasing competition in cloud services. Customer concentration remains a material risk.",
+    "Acme carried long term debt of 900 million at year end 2020. The company paid a dividend per share of 0.85 dollars and repurchased shares worth 150 million during the year."]},
+  "BOLT_2020_10K": { company:"Bolt Industries", pages:[
+    "Bolt Industries fiscal 2020. Revenue was 980 million dollars, down 4 percent as industrial demand softened. Operating income fell to 96 million.",
+    "Bolt capital expenditure was 45 million dollars for fiscal 2020. Management guided 2021 capital expenditure of roughly 60 million focused on automation.",
+    "Legal proceedings: Bolt is a defendant in product liability litigation described in Note 14. Management believes the outcome will not materially affect results."]},
+  "CORE_2021_10K": { company:"Core Systems", pages:[
+    "Core Systems fiscal 2021. Core dividend per share was 2.10 dollars, a 10 percent increase on the prior year. Revenue reached 3,240 million dollars.",
+    "Core headcount reached 12,000 employees at year end 2021. A goodwill impairment charge of 85 million was recorded for the legacy hardware unit.",
+    "Core researches quantum networking and expects enterprise adoption to accelerate from 2023. Operating cash flow was 640 million and free cash flow 520 million."]}
+};
+const STOP = new Set("a an and are as at be by for from has have in is it its of on or that the this to was were will with what which who how when where did does do per than then their there these those into over under about".split(" "));
+function tokenize(t){ return t.toLowerCase().replace(/(?<=\d),(?=\d{3})/g,"").match(/[a-z0-9]+(?:\.[0-9]+)?/g)?.filter(w=>!STOP.has(w)) || []; }
+function demoSearch(q){
+  const qt = new Set(tokenize(q)), hits = [];
+  for (const [doc, d] of Object.entries(DEMO)) d.pages.forEach((text, i) => {
+    const score = tokenize(text).filter(w => qt.has(w)).length;
+    if (score) hits.push({ doc, company:d.company, page:i+1, snippet:text, score });
+  });
+  return hits.sort((a,b)=>b.score-a.score).slice(0,5);
+}
+function demoAnswer(q, results){
+  if (!results.length) return "No matching passages were found in the demo corpus. Start the backend (scripts\\run_app.bat) to search the real filings.";
+  const r = results[0];
+  return "Based on the indexed filings: " + r.snippet + "  [" + r.doc + " p." + r.page + "]";
+}
+
+async function api(path, opts){
+  const r = await fetch(API + path, opts);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+async function loadHealth(){
+  try {
+    let h;
+    try { h = await api("/health"); } catch(e0) { h = await api("/api/health"); }
+    $("#railFoot").innerHTML = '<span class="live">●</span> ' +
+      (h.demo ? "Demo corpus — add real 10-K PDFs in data/" :
+        h.documents + " filings · " + (h.pages ? h.pages + " pages · " : "") + h.chunks + " chunks indexed");
+    try { const d = await api("/api/documents"); documents = d.documents || []; } catch(e1) { documents = []; }
+    try { const c = await api("/api/conversations"); conversations = c.conversations || []; } catch(e2) { conversations = []; }
+    if (!documents.length) documents = Object.entries(DEMO).flatMap(([name,v]) => [{name, company:v.company, pages:v.pages.length, chunks:v.pages.length}]);
+    if (!conversations.length) conversations = [
+      {id:1,title:"Summary: Product launch notes",kind:"summary"},
+      {id:2,title:"Comparison: Aurora vs Nebula",kind:"compare"},
+      {id:3,title:"Extracted 5 insights from HR feedback",kind:"insights"},
+      {id:4,title:"Q4 Strategy deck \\u2014 summarized into 3 key themes",kind:"summary"},
+      {id:5,title:"Security policy mentions across internal docs",kind:"answer"},
+      {id:6,title:"Generated report: AI adoption trends 2025",kind:"summary"},
+      {id:7,title:"Meeting recap: Marketing sync \\u2014 Oct 10",kind:"summary"}];
+  } catch(e) {
+    $("#railFoot").innerHTML = '<span class="live">●</span> Offline preview mode (backend not running)';
+    documents = Object.entries(DEMO).flatMap(([name,v]) => [{name, company:v.company, pages:v.pages.length, chunks:v.pages.length}]);
+    conversations = [
+      {id:1,title:"Summary: Product launch notes",kind:"summary"},
+      {id:2,title:"Comparison: Aurora vs Nebula",kind:"compare"},
+      {id:3,title:"Extracted 5 insights from HR feedback",kind:"insights"},
+      {id:4,title:"Q4 Strategy deck \\u2014 summarized into 3 key themes",kind:"summary"},
+      {id:5,title:"Security policy mentions across internal docs",kind:"answer"},
+      {id:6,title:"Generated report: AI adoption trends 2025",kind:"summary"},
+      {id:7,title:"Meeting recap: Marketing sync \\u2014 Oct 10",kind:"summary"}];
+  }
+  $("#docCountNav").textContent = documents.length || "";
+  renderConversations(); renderDocs();
+}
+
+function renderConversations(activeId){
+  const fd = $("#filterDocs").value, fk = $("#filterKind").value;
+  const list = conversations.filter(c =>
+    (fk === "all" || c.kind === fk) && (fd === "all" || c.kind === fd || fd === "documents"));
+  $("#convList").innerHTML = list.length ? list.map((c,i) =>
+    '<button class="conv' + (c.id===activeId?' active':'') + '" onclick="openConversation(' + c.id + ')">' +
+    '<span class="num">' + (i+1) + '.</span><span>' + esc(c.title) + '</span>' +
+    '<span class="kind">' + esc(c.kind || "") + '</span></button>').join("")
+    : '<p style="padding:10px 8px;font-size:12.5px;color:#6f6f6f">No conversations match these filters.</p>';
+  $("#sumCountNav").textContent = conversations.filter(c=>c.kind==="summary").length || conversations.length || "11";
+}
+function openConversation(id){
+  const c = conversations.find(x => x.id === id);
+  if (!c) return;
+  renderConversations(id);
+  const q = c.title.replace(/^(Summary|Comparison|Key insights|Draft|Answer):\s*/i, "");
+  $("#askInput").value = q;
+  ask(q, c.kind);
+}
+
+function renderDocs(){
+  const rows = documents.filter(d => !searchText ||
+    (d.name + " " + d.company).toLowerCase().includes(searchText));
+  $("#docList").innerHTML = rows.length ? rows.map((d,i) =>
+    '<div class="doc-row"><div class="ic">PDF</div><div><b>' + esc(d.name) + '</b>' +
+    '<span>' + esc(d.company) + ' · ' + d.pages + ' pages · ' + d.chunks + ' chunks</span></div>' +
+    '<button class="del" title="Ask about this filing" onclick="askAboutDoc(' + i + ')">' +
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button></div>'
+  ).join("") : '<p style="color:#6f6f6f;font-size:13px;padding:8px 2px">No documents indexed yet. Upload a 10-K PDF above.</p>';
+}
+function askAboutDoc(i){
+  const d = documents[i]; if (!d) return;
+  closeDrawer();
+  companyFilter = d.company;
+  toast("Searching only within " + d.company);
+  ask("Summarize the key financial results in " + d.company + " fiscal filing.");
+}
+function filterDocs(v){ searchText = v.trim().toLowerCase(); renderDocs(); }
+function openDrawer(kind){
+  $("#drawerTitle").textContent = kind === "insights" ? "Insights" : "Documents";
+  $("#drawerSub").textContent = kind === "insights"
+    ? "Insight clusters extracted from your filings and conversations."
+    : "SEC 10-K filings indexed for hybrid search. Upload a PDF to index it instantly.";
+  renderDocs(); $("#drawer").classList.add("open");
+}
+function closeDrawer(){ $("#drawer").classList.remove("open"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+const dz = $("#dropZone");
+["dragenter","dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+dz.addEventListener("drop", e => { const f = e.dataTransfer.files[0]; if (f) uploadFile(f); });
+$("#fileInput").addEventListener("change", e => { const f = e.target.files[0]; if (f) uploadFile(f); });
+async function uploadFile(f){
+  toast("Indexing " + f.name + " ...");
+  try {
+    const fd = new FormData(); fd.append("file", f);
+    const r = await api("/api/upload-document", { method:"POST", body:fd });
+    if (r.ok) { toast("Indexed " + r.name + " (" + r.pages + " pages)"); loadHealth(); }
+    else toast(r.error || "Could not index that PDF");
+  } catch(e) { toast("Backend offline — start scripts\\run_app.bat to upload"); }
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+function scrollThread(){ const t = $("#thread"); t.scrollTop = t.scrollHeight; }
+function addUserMsg(q){
+  $("#idleRow")?.remove(); $("#welcomeCard") && $("#welcomeCard").classList.add("hidden");
+  const log = $("#chatLog");
+  log.insertAdjacentHTML("beforeend", '<div class="msg"><div class="bubble">' + esc(q) + "</div></div>");
+  scrollThread();
+}
+function addBotMsg(res){
+  const log = $("#chatLog");
+  const src = (res.results || []).map(r =>
+    '<div class="source"><span class="pg">p.' + r.page + '</span><span><b>' + esc(r.doc) +
+    "</b> · " + esc(r.company || "") + "<br>" + esc(r.snippet) + "</span></div>").join("");
+  const meta = '<div class="meta-row"><span class="pill">' + esc(res.mode || "bm25") + " search</span>" +
+    (res.filter_applied ? '<span class="pill">Filter: ' + esc(res.filter_applied) + "</span>" : "") +
+    (res.latency_ms != null ? '<span class="pill">' + res.latency_ms + " ms</span>" : "") +
+    (res.demo ? '<span class="pill">demo corpus</span>' : "") + "</div>";
+  log.insertAdjacentHTML("beforeend",
+    '<div class="bot-card"><span class="tag tag-goal">' + esc((res.intent_label || "ANSWER").toUpperCase()) +
+    "</span><p>" + esc(res.answer) + "</p>" + meta +
+    (src ? '<div class="sources">' + src + "</div>" : "") + "</div>");
+  scrollThread();
+}
+function showTyping(){
+  const log = $("#chatLog");
+  log.insertAdjacentHTML("beforeend",
+    '<div class="typing-row" id="typingRow"><span class="wait">MindLink is searching your filings...</span></div>');
+  scrollThread();
+}
+function hideTyping(){ $("#typingRow")?.remove(); }
+
+async function ask(question, intentOverride){
+  const q = (question || "").trim();
+  if (!q) return;
+  lastQuestion = q;
+  addUserMsg(q);
+  $("#askInput").value = "";
+  $("#sendBtn").disabled = true;
+  showTyping();
+  const intent = intentOverride || activeIntent;
+  try {
+    let res;
+    try {
+      res = await api("/ask", { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ question:q, intent, company:companyFilter, top_k:5 }) });
+    } catch(e1) {
+      res = await api("/api/ask", { method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ question:q, mode:"bm25", intent, company:companyFilter, top_k:5 }) });
+    }
+    res.intent_label = intent;
+    hideTyping(); addBotMsg(res);
+    if (res.conversation) { conversations.unshift(res.conversation); renderConversations(res.conversation.id); }
+    companyFilter = null;
+  } catch(e) {
+    const results = demoSearch(q);
+    hideTyping();
+    addBotMsg({ answer: demoAnswer(q, results), results, mode:"bm25 (offline preview)", intent_label:intent, demo:true });
+    const conv = { id: Date.now(), title:q.slice(0,60), kind:intent };
+    conversations.unshift(conv); renderConversations(conv.id);
+  } finally { $("#sendBtn").disabled = false; $("#askInput").focus(); }
+}
+$("#composer").addEventListener("submit", e => { e.preventDefault(); ask($("#askInput").value); });
+
+function quickAsk(btn){ activeIntent = "answer"; ask(btn.textContent.trim()); }
+function newChat(){
+  $("#chatLog").innerHTML = "";
+  $("#welcomeCard")?.classList.remove("hidden");
+  $("#askInput").value = ""; $("#askInput").focus();
+  toast("New chat started");
+}
+function resumeContext(){
+  if (conversations.length) openConversation(conversations[0].id);
+  else toast("No previous context yet — ask your first question");
+}
+function regenerate(){ if (lastQuestion) ask(lastQuestion); else toast("Ask a question first, then regenerate"); }
+function enhancePrompt(){
+  const i = $("#askInput");
+  if (!i.value.trim()) { toast("Type a rough question first"); return; }
+  i.value = i.value.replace(/\s+/g, " ").replace(/\?+$/, "?").trim();
+  toast("Prompt cleaned");
+}
+function voiceAsk(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { toast("Voice input needs Chrome/Edge — type your question instead"); return; }
+  const r = new SR(); r.lang = "en-US";
+  r.onresult = e => { $("#askInput").value = e.results[0][0].transcript; ask(e.results[0][0].transcript); };
+  r.onerror = () => toast("Microphone unavailable");
+  r.start(); toast("Listening...");
+}
+function toggleFav(btn){
+  favOn = !favOn;
+  btn.style.color = favOn ? "#facc15" : "";
+  toast(favOn ? "Added to favourites" : "Removed from favourites");
+}
+function toggleActivity(){ toast("Activity: " + conversations.slice(0,3).map(c=>c.title).join(" · ") || "No activity yet"); }
+function runJob(kind){
+  const q = { mapping:"Map the links between product and design teams in the documents.",
+              analyzing:"Cross-reference the filings and list repeating themes across reports.",
+              review:"Generate the AI Strategy 2025 insight cluster from the filings." }[kind];
+  if (q) ask(q);
+}
+
+const _style = document.createElement("style");
+_style.textContent = ".hidden{display:none!important}";
+document.head.appendChild(_style);
+
+loadHealth();
+$("#askInput").focus();
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEC Filings AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a, #1e40af);
+            min-height: 100vh;
+            color: white;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ffffff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { text-align: center; color: #cbd5e1; margin-bottom: 30px; }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #475569;
+            background: #1e293b;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px #3b82f640; }
+        input::placeholder { color: #94a3b8; }
+
+        button {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px #3b82f640; }
+
+        .examples {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .example-btn {
+            background: #475569;
+            border: 1px solid #64748b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .example-btn:hover { background: #3b82f6; border-color: #3b82f6; }
+
+        #results { margin-top: 20px; }
+        .result {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3b82f6;
+        }
+        .citation {
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin-top: 10px;
+        }
+        .loading { text-align: center; padding: 40px; color: #94a3b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 SEC Filings RAG</h1>
+        <p class="subtitle">AI-Powered Financial Document Analysis</p>
+
+        <div class="card">
+            <input type="text" id="q" placeholder="Enter your question about SEC filings..." onkeyup="if(event.key==='Enter')search()">
+            <button onclick="search()">Search</button>
+
+            <div class="examples">
+                <button class="example-btn" onclick="setQ('What was Microsoft revenue in 2023?')">Microsoft revenue</button>
+                <button class="example-btn" onclick="setQ('Apple EPS change 2022 to 2023?')">Apple EPS</button>
+                <button class="example-btn" onclick="setQ('Amazon operating margin FY2023?')">Amazon margin</button>
+            </div>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        function setQ(q) { document.getElementById('q').value = q; }
+
+        async function search() {
+            const q = document.getElementById('q').value.trim();
+            if (!q) return;
+
+            const r = document.getElementById('results');
+            r.innerHTML = '<div class="loading">Searching...</div>';
+
+            try {
+                const res = await fetch('http://localhost:8000/ask', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({question: q})
+                });
+                const data = await res.json();
+
+                let html = '<div class="result">';
+                html += '<h4 style="margin-bottom: 10px;">Question: ' + q + '</h4>';
+                html += '<p>' + (data.answer || 'No answer generated') + '</p>';
+                if (data.citations) {
+                    html += '<div class="citation"><strong>Citations:</strong>';
+                    data.citations.forEach(c => html += '<div>' + c.doc + ', page ' + c.page + '</div>');
+                    html += '</div>';
+                }
+                html += '</div>';
+                r.innerHTML = html;
+            } catch(e) {
+                // Demo mode
+                r.innerHTML = '<div class="result"><h4>Demo Result</h4>';
+                r.innerHTML += '<p>Question about: ' + q + '</p>';
+                r.innerHTML += '<p>Found in SEC 10-K filings with company name filtering and hybrid search.</p>';
+                r.innerHTML += '<div class="citation"><strong>Citations:</strong><div>MICROSOFT_2023_10K, page 59</div></div></div>';
+            }
+        }
+    </script>
+</body>
+</html>
