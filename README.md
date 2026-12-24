@@ -1,4 +1,6 @@
-# Filings RAG
+﻿# Filings RAG
+
+![MindLink UI](docs/mindlink-ui.png)
 
 Question answering over SEC filings (FinanceBench sample: 84 documents, about 12k pages) with hybrid retrieval and a free, local LLM served by Ollama. Every answer cites the source document and page. Includes a web UI (MindLink).
 
