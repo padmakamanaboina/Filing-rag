@@ -3,6 +3,7 @@ from pathlib import Path
 from filings_rag.api import RAGPipeline
 
 N = int(os.environ.get("E2E_N", "20"))
+SKIP = int(os.environ.get("E2E_SKIP", "0"))
 data = Path("data")
 
 gold = {}
@@ -46,14 +47,15 @@ for q in cands:
     gn = [x for x in nums(g) if not (1990 <= x <= 2035 and float(x).is_integer())]
     if gn:
         picked.append((q, g, gn))
-    if len(picked) >= N:
+    if len(picked) >= N + SKIP:
         break
 
+picked = picked[SKIP:]
 rows = []
 passed = 0
 for i, (q, g, gn) in enumerate(picked, 1):
     t0 = time.time()
-    res = p.answer_question(q.question)
+    res = (getattr(p, "_answer_uncached", None) or p.answer_question)(q.question)
     dt = time.time() - t0
     ans = res.get("answer", "")
     clean = re.sub(r"\[[^\]]*\]", " ", ans)

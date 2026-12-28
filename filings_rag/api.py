@@ -141,6 +141,22 @@ def _date_rows(text, kws, weights, max_rows=4):
     return "\n".join(out)
 
 
+_PRE_PATTERNS = [
+    r"answer the following question(?: as if you are [^.?!]*)?[.:]?",
+    r"(?:assume that )?you are (?:a|an) [a-z\- ]{0,40}?(?:analyst|expert|investor|associate|advisor|researcher)[^.?!]*[.?!]",
+    r"we (?:want|need) to calculate[^.?!]*[.?!]",
+    r"basing your judgm?ents? (?:off|on) (?:of )?",
+]
+
+
+def _strip_preamble(q):
+    out = q or ""
+    for pat in _PRE_PATTERNS:
+        out = re.sub(pat, " ", out, flags=re.I)
+    out = re.sub(r"\s+", " ", out).strip()
+    return out if len(out) >= 20 else (q or "")
+
+
 class RAGPipeline:
     def __init__(self, data_dir: Path = Path("data"), chunk_size: str = "page",
                  embed_model: str = "BAAI/bge-small-en-v1.5"):
@@ -363,7 +379,7 @@ class RAGPipeline:
         return res
 
     def _answer_uncached(self, question: str) -> dict:
-        cleaned = clean_query(question)
+        cleaned = clean_query(_strip_preamble(question) if os.environ.get("STRIP_PRE", "1") == "1" else question)
         allowed = None
         filter_applied = None
         try:

@@ -9,3 +9,5 @@ data/pages/
 data/cache/
 data/answer_cache.json
 data/e2e_results.csv
+final_results.txt
+data/e2e_*.csv
